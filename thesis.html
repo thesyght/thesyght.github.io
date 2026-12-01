@@ -1,38 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Thesis - Tys Lowde</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Theses | Tys Lowde</title>
     <link rel="stylesheet" href="style.css">
-    <html>
+    <link rel="stylesheet" href="assets/thesis.css">
+    <script src="assets/thesis.js" defer></script>
 </head>
 <body>
+    <header class="header-core header-bar">
+        <nav aria-label="Main navigation">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="portfolio">Portfolio</a></li>
+                <li><a href="eudr">Articles</a></li>
+                <li><a href="thesis" aria-current="page">Thesis</a></li>
+                <li><a href="contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
 
-<header class="header-core header-bar">
-    <nav>
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="portfolio">Portfolio</a></li>
-            <li><a href="eudr">Articles</a></li>
-            <li><a href="thesis"><strong>Thesis</strong></a></li>
-            <li><a href="contact">Contact</a></li>
-        </ul>
-    </nav>
-</header>
+    <main>
+        <h1>Theses</h1>
 
-<main>
-    <p>Please find my undergraduate thesis embedded below:</p>
-    <div class="pdf-container">
-        <object data="./assets/Thesis.pdf" type="application/pdf">
-            <p>Your browser does not support PDF viewing. Please <a href="./assets/Thesis.pdf">click here to download</a>.</p>
-        </object>
-    </div>
-</main>
+        <section id="gate" class="paper notice" aria-labelledby="gate-title">
+            <span class="paper-mark" aria-hidden="true"></span>
+            <div>
+                <h2 id="gate-title">Read the theses</h2>
+                <p>Confirm below to open my undergraduate and master’s research.</p>
+                <button class="primary" id="confirm" type="button" hidden>I Am Not AI</button>
+                <noscript><p>Enable JavaScript to use the thesis reader and download links.</p></noscript>
+            </div>
+        </section>
 
-<footer>
-    <p>Last Updated - Jan 2025 Tys Lowde -- Robot Rights Reserved</p>
-</footer>
+        <section id="reader" aria-label="Thesis reader" hidden>
+            <fieldset class="switcher">
+                <legend class="visually-hidden">Choose a thesis</legend>
+                <label><input type="radio" name="thesis" value="undergraduate"><span>Undergraduate</span></label>
+                <label><input type="radio" name="thesis" value="masters"><span>Master’s</span></label>
+            </fieldset>
 
+            <article class="paper">
+                <div class="details">
+                    <p id="metadata" class="metadata"></p>
+                    <h2 id="thesis-title"></h2>
+                    <div class="actions">
+                        <a class="primary" id="download" rel="nofollow">Download PDF</a>
+                        <a id="open-pdf" target="_blank" rel="noopener nofollow">Open PDF in a new tab</a>
+                        <button type="button" id="copy-link" class="text-button">Copy download link</button>
+                    </div>
+                    <p id="copy-status" role="status"></p>
+                    <input id="share-url" aria-label="Download link to copy" readonly hidden>
+                </div>
+                <div id="preview"></div>
+            </article>
+        </section>
+
+        <section id="shared-download" class="paper notice" aria-labelledby="download-title" hidden>
+            <span class="paper-mark" aria-hidden="true"></span>
+            <div>
+                <h2 id="download-title"></h2>
+                <p>Your PDF download should start automatically. If it doesn’t, use the download button.</p>
+                <div class="actions">
+                    <a class="primary" id="retry-download" rel="nofollow">Download PDF</a>
+                    <a id="reader-link">Open the thesis reader</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><p>Tys Lowde · Robot Rights Reserved</p></footer>
 </body>
 </html>

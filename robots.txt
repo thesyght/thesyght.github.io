@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /assets/Thesis.pdf
+Disallow: /assets/TysLowdeMastersDraftRes.pdf
