@@ -222,3 +222,28 @@ a:hover {
     order: 0;
   }
 
+
+/* Thesis reader controls. The navigation, buttons and PDF use the shared site styles. */
+.thesis-controls {
+    text-align: center;
+    margin: 40px auto;
+    padding: 0 1rem;
+}
+
+.thesis-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.thesis-controls input { max-width: 100%; }
+.thesis-controls button { cursor: pointer; }
+.thesis-controls #confirm { text-transform: none; }
+.thesis-controls p:empty { margin: 0; }
+
+@media (max-width: 768px) {
+    .thesis-page .header-bar { height: auto; }
+    .thesis-page nav { position: static; }
+}

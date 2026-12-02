@@ -1,23 +1,42 @@
-const theses = new Map([
-    ['undergraduate', {
-        title: 'Using Transfer Learning to Produce a “Machine Learning-as-a-Service” Platform',
-        metadata: 'University of Sydney · January 2019',
-        file: 'assets/Thesis.pdf'
-    }],
-    ['masters', {
-        title: 'Social Capital and Farmers’ Groundwater Use in Yunlin County, Taiwan: A Bayesian Network Analysis',
-        metadata: 'National Taiwan University · December 2026 · Draft',
-        file: 'assets/TysLowdeMastersDraftRes.pdf'
-    }]
-]);
-
-const pageParams = new URLSearchParams(location.search);
-const reader = document.querySelector('#reader');
+const thesisDetails = new Map();
+const loadedScripts = new Map();
+const params = new URLSearchParams(location.search);
 const gate = document.querySelector('#gate');
+const reader = document.querySelector('#reader');
 const confirmButton = document.querySelector('#confirm');
-const inputs = reader.querySelectorAll('input[name="thesis"]');
-const copyStatus = document.querySelector('#copy-status');
+const choice = document.querySelector('#thesis-choice');
+const loadStatus = document.querySelector('#load-status');
 const shareUrl = document.querySelector('#share-url');
+const copyStatus = document.querySelector('#copy-status');
+const preview = document.querySelector('#preview');
+let displayedId;
+
+function loadScript(name) {
+    if (!loadedScripts.has(name)) {
+        const script = document.createElement('script');
+        script.src = 'assets/theses/' + name + '.js';
+        const loaded = new Promise((resolve, reject) => {
+            script.onload = resolve;
+            script.onerror = () => {
+                loadedScripts.delete(name);
+                script.remove();
+                reject(new Error('Thesis information could not be loaded.'));
+            };
+        });
+        loadedScripts.set(name, loaded);
+        document.head.append(script);
+    }
+    return loadedScripts.get(name);
+}
+
+async function readThesis(id) {
+    // Only a single record name can be supplied by a shared URL.
+    if (!/^[a-z]+$/.test(id) || id === 'choices') throw new Error('Unknown thesis.');
+    await loadScript(id);
+    const thesis = thesisDetails.get(id);
+    if (!thesis) throw new Error('Unknown thesis.');
+    return thesis;
+}
 
 function pageUrl(param, id) {
     const url = new URL('thesis.html', location.href);
@@ -30,8 +49,16 @@ function setDownload(link, thesis) {
     link.download = thesis.file.split('/').pop();
 }
 
-function showThesis(id) {
-    const thesis = theses.get(id);
+async function showThesis(id) {
+    choice.disabled = true;
+    loadStatus.textContent = 'Loading thesis…';
+    let thesis;
+    try {
+        thesis = await readThesis(id);
+    } finally {
+        choice.disabled = false;
+    }
+
     document.querySelector('#thesis-title').textContent = thesis.title;
     document.querySelector('#metadata').textContent = thesis.metadata;
     document.querySelector('#open-pdf').href = thesis.file;
@@ -39,31 +66,45 @@ function showThesis(id) {
     shareUrl.value = pageUrl('download', id);
     shareUrl.hidden = true;
     copyStatus.textContent = '';
-
     const pdf = document.createElement('object');
     pdf.type = 'application/pdf';
     pdf.data = thesis.file;
     pdf.setAttribute('aria-label', thesis.title);
-    const fallback = document.createElement('p');
-    fallback.textContent = 'Use the links above to open or download this PDF.';
-    pdf.append(fallback);
-    document.querySelector('#preview').replaceChildren(pdf);
+    pdf.textContent = 'Use the links above to open or download this PDF.';
+    preview.className = 'pdf-container';
+    preview.replaceChildren(pdf);
+    displayedId = id;
+    choice.value = id;
+    loadStatus.textContent = '';
 }
 
-confirmButton.addEventListener('click', () => {
-    const requested = pageParams.get('thesis');
-    const id = theses.has(requested) ? requested : 'masters';
-    const selected = Array.from(inputs).find(input => input.value === id);
-    selected.checked = true;
-    gate.hidden = true;
-    reader.hidden = false;
-    showThesis(id);
-    selected.focus();
+async function openReader() {
+    confirmButton.disabled = true;
+    loadStatus.textContent = 'Loading theses…';
+    try {
+        await loadScript('choices');
+        const requested = params.get('thesis');
+        const selected = thesisChoices.find(item => item.id === requested) || thesisChoices[0];
+        choice.replaceChildren(...thesisChoices.map(item => new Option(item.label, item.id)));
+        await showThesis(selected.id);
+        gate.hidden = true;
+        reader.hidden = false;
+        choice.focus();
+    } catch {
+        loadStatus.textContent = 'The thesis could not be loaded. Press the button to try again.';
+    } finally {
+        confirmButton.disabled = false;
+    }
+}
+
+choice.addEventListener('change', async () => {
+    try {
+        await showThesis(choice.value);
+    } catch {
+        choice.value = displayedId;
+        loadStatus.textContent = 'That thesis could not be loaded. Select it again to retry.';
+    }
 });
-
-for (const input of inputs) {
-    input.addEventListener('change', () => showThesis(input.value));
-}
 
 document.querySelector('#copy-link').addEventListener('click', async () => {
     const url = shareUrl.value;
@@ -79,16 +120,25 @@ document.querySelector('#copy-link').addEventListener('click', async () => {
     }
 });
 
-const downloadId = pageParams.get('download');
-if (theses.has(downloadId)) {
-    const thesis = theses.get(downloadId);
+async function startSharedDownload(id) {
     gate.hidden = true;
-    document.querySelector('#shared-download').hidden = false;
-    document.querySelector('#download-title').textContent = thesis.title;
-    document.querySelector('#reader-link').href = pageUrl('thesis', downloadId);
-    const link = document.querySelector('#retry-download');
-    setDownload(link, thesis);
-    link.click();
-} else {
-    confirmButton.hidden = false;
+    loadStatus.textContent = 'Preparing download…';
+    try {
+        const thesis = await readThesis(id);
+        document.querySelector('#download-title').textContent = thesis.title;
+        document.querySelector('#reader-link').href = pageUrl('thesis', id);
+        const link = document.querySelector('#retry-download');
+        setDownload(link, thesis);
+        document.querySelector('#shared-download').hidden = false;
+        loadStatus.textContent = '';
+        link.click();
+    } catch {
+        gate.hidden = false;
+        loadStatus.textContent = 'This download link could not be opened. Confirm above to use the thesis reader.';
+    }
 }
+
+confirmButton.addEventListener('click', openReader);
+confirmButton.hidden = false;
+const downloadId = params.get('download');
+if (downloadId) startSharedDownload(downloadId);
